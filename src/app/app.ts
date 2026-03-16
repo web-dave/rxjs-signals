@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
 import {
   BehaviorSubject,
   catchError,
@@ -21,38 +21,22 @@ import {
 })
 export class App {
   http = inject(HttpClient);
-  duration = '3000';
-  index = 0;
 
-  durration$$ = new BehaviorSubject(3000);
+  index = signal(1);
+  duration = signal(3000);
+  ping = setInterval(() => this.index.update((v) => (v <= 59 ? v + 1 : 1)), this.duration());
 
-  setDurration() {
-    this.durration$$.next(parseInt(this.duration, 10));
+  setDuration() {
+    this.ping = setInterval(() => this.index.update((v) => (v <= 59 ? v + 1 : 1)), this.duration());
   }
 
-  polling$ = this.durration$$.pipe(switchMap((nn) => interval(nn)));
+  data = httpResource<{
+    name: string;
+    gravity: string;
+    terrain: string;
+  }>(() => 'https://swapi.info/api/planets/' + this.index());
 
-  data$ = this.polling$.pipe(
-    switchMap((i) => {
-      this.index = this.index <= 59 ? this.index + 1 : 1;
-      return this.http
-        .get<{
-          name: string;
-          gravity: string;
-          terrain: string;
-        }>('https://swapi.info/api/planets/' + this.index)
-        .pipe(
-          catchError(() =>
-            of({
-              name: 'na',
-              gravity: 'na',
-              terrain: 'na',
-            }),
-          ),
-        );
-    }),
-  );
-
+  values = linkedSignal(() => {});
   value$ = interval(1000).pipe(
     map(() => Math.random()),
     pairwise(),

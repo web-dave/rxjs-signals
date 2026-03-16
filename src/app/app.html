@@ -1,19 +1,19 @@
 <h1>Planets in Starwars</h1>
 <input
   #interval
-  (input)="duration = interval.value"
+  (input)="duration.set(+interval.value)"
   type="number"
   name="interval"
   id="interval"
   value="3000"
-/><button (click)="setDurration()">Set Interval Timer</button>
+/><button (click)="setDuration()">Set Interval Timer</button>
 <hr />
 Planet:
-@if (data$ | async; as planet) {
+@if (data.value(); as planet) {
   <h3>Name: {{ planet.name }}</h3>
   <h4>Gravity: {{ planet.gravity }}</h4>
   <h5>Terrain: {{ planet.terrain }}</h5>
-  <h5>index {{ index }}</h5>
+  <h5>index {{ index() }}</h5>
 }
 
 <hr />
